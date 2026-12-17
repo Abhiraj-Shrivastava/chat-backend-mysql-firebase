@@ -1,0 +1,31 @@
+{
+  "name": "chat-backend-mysql-firebase",
+  "version": "1.0.0",
+  "description": "Chat backend: users and chats in MySQL, messages and read receipts in Firestore",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "db:init": "tsx scripts/init-db.ts",
+    "scenarios": "tsx scripts/scenarios.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "tsx --test --test-concurrency=1 tests/api.test.ts"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "firebase-admin": "^13.10.0",
+    "mysql2": "^3.27.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

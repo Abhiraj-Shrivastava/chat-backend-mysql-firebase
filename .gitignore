@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+.mysql/
+public/firebase-config.js

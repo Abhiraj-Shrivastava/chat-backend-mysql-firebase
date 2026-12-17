@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notification test</title>
+</head>
+<body style="font-family: sans-serif; max-width: 40rem; margin: 2rem auto">
+  <h1>Notification test</h1>
+  <label>Receive notifications as user id: <input id="user" value="bob"></label>
+  <button id="enable">Enable notifications</button>
+  <pre id="log" style="white-space: pre-wrap"></pre>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script>
+    const log = (text) => { document.getElementById('log').textContent += text + '\n'; };
+
+    document.getElementById('enable').onclick = async () => {
+      try {
+        if (!self.FIREBASE_CONFIG.apiKey || !self.VAPID_KEY) throw new Error('Fill in public/firebase-config.js first');
+        if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notification permission was not granted');
+
+        if (!firebase.apps.length) firebase.initializeApp(self.FIREBASE_CONFIG);
+        const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+        await navigator.serviceWorker.ready;
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({ vapidKey: self.VAPID_KEY, serviceWorkerRegistration: registration });
+
+        const userId = document.getElementById('user').value.trim();
+        const res = await fetch('/users/' + encodeURIComponent(userId) + '/devices', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        if (!res.ok) throw new Error((await res.json()).error);
+        log('Registered this browser for ' + userId + '. Now send a message to them.');
+
+        // While this page is in front, Firebase hands the message to the page instead.
+        messaging.onMessage((payload) => {
+          const { title, body } = payload.notification;
+          log('Received: ' + title + ': ' + body);
+          registration.showNotification(title, { body });
+        });
+      } catch (error) {
+        log('Error: ' + error.message);
+      }
+    };
+  </script>
+</body>
+</html>
